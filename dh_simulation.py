@@ -114,13 +114,13 @@ def run_test_suite():
     print("#"*75 + "\n")
     
     test_cases = [
-        {"desc": "Số nhỏ (Tính tay kiểm tra)", "p": 23, "g": 5, "a": 6, "b": 15},
+        {"desc": "Số nhỏ (Tính tay kiểm tra)", "p": 23, "g": 5, "a": 4, "b": 3},
         {"desc": "Số nguyên tố vừa", "p": 997, "g": 7, "a": 123, "b": 456},
         {"desc": "Số nguyên tố 5 chữ số", "p": 10007, "g": 5, "a": 888, "b": 999},
         {"desc": "Số nguyên tố 6 chữ số", "p": 104729, "g": 3, "a": 54321, "b": 98765},
         {"desc": "Số nguyên tố siêu lớn (64-bit)", "p": 18446744073709551557, "g": 2, "a": 123456789, "b": 987654321},
     ]
-    
+
     print("| STT | Mô tả bộ test | p (Số nguyên tố) | g (Căn nguyên) | a (Alice) | b (Bob) | A (Public Alice) | B (Public Bob) | Khóa chung K_A | Khóa chung K_B | Trạng thái |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     
@@ -144,8 +144,8 @@ def run_test_suite():
 
 
 if __name__ == "__main__":
-    # Chạy ví dụ minh họa từng bước cho bộ dữ liệu tiêu chuẩn p=23, g=5, a=6, b=15
-    run_single_simulation(p=23, g=5, a=6, b=15)
+    # Chạy ví dụ minh họa từng bước cho bộ dữ liệu tiêu chuẩn p=23, g=5, a=4, b=3
+    run_single_simulation(p=23, g=5, a=4, b=3)
     
     # Chạy Mục 5: Kiểm thử tự động xuất bảng dữ liệu cho tiểu luận
     run_test_suite()

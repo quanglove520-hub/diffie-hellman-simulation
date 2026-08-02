@@ -8,10 +8,10 @@ const state = {
     currentStep: 0,
     p: 23n,
     g: 5n,
-    a: 6n,
-    b: 15n,
-    A: 8n,
-    B: 19n,
+    a: 4n,
+    b: 3n,
+    A: 4n,
+    B: 10n,
     Ka: 0n,
     Kb: 0n,
     isAnimating: false,
@@ -83,7 +83,7 @@ function millerRabinTest(n, k = 5) {
 
 // Preset Data Configuration
 const presets = {
-    small: { p: "23", g: "5", a: "6", b: "15" },
+    small: { p: "23", g: "5", a: "4", b: "3" },
     medium: { p: "997", g: "7", a: "123", b: "456" },
     standard: { p: "10007", g: "5", a: "888", b: "999" },
     large: { p: "104729", g: "3", a: "54321", b: "98765" },
@@ -345,15 +345,18 @@ function initMessagingDemo() {
 
 // MITM Demo
 function initMitmDemo() {
-    document.getElementById("btn-run-mitm").addEventListener("click", () => {
+    const btnRun = document.getElementById("btn-run-mitm");
+    const inputE1 = document.getElementById("input-e1");
+    const inputE2 = document.getElementById("input-e2");
+
+    const updateDisplay = () => {
         const p = state.p;
         const g = state.g;
         const a = state.a;
         const b = state.b;
 
-        // Eve's private keys
-        const e1 = 9n;
-        const e2 = 12n;
+        const e1 = BigInt(inputE1.value || "2");
+        const e2 = BigInt(inputE2.value || "3");
 
         const A = powerMod(g, a, p);
         const B = powerMod(g, b, p);
@@ -361,27 +364,68 @@ function initMitmDemo() {
         const E1 = powerMod(g, e1, p);
         const E2 = powerMod(g, e2, p);
 
-        // Shared keys established
+        document.getElementById("mitm-disp-a").innerText = a.toString();
+        document.getElementById("mitm-disp-b").innerText = b.toString();
+        document.getElementById("mitm-disp-A").innerText = A.toString();
+        document.getElementById("mitm-disp-B").innerText = B.toString();
+        document.getElementById("mitm-disp-E1").innerText = E1.toString();
+        document.getElementById("mitm-disp-E2").innerText = E2.toString();
+    };
+
+    if (inputE1) inputE1.addEventListener("input", updateDisplay);
+    if (inputE2) inputE2.addEventListener("input", updateDisplay);
+
+    btnRun.addEventListener("click", () => {
+        const p = state.p;
+        const g = state.g;
+        const a = state.a;
+        const b = state.b;
+
+        const e1 = BigInt(inputE1.value || "2");
+        const e2 = BigInt(inputE2.value || "3");
+
+        const A = powerMod(g, a, p);
+        const B = powerMod(g, b, p);
+
+        const E1 = powerMod(g, e1, p);
+        const E2 = powerMod(g, e2, p);
+
+        // Shared keys established with attacker Eve
         const K_Alice_Eve = powerMod(E2, a, p); // Alice thinks she's sharing with Bob
+        const K_Eve_Alice = powerMod(A, e2, p); // Eve calculates Alice's key
+
         const K_Bob_Eve = powerMod(E1, b, p);   // Bob thinks he's sharing with Alice
+        const K_Eve_Bob = powerMod(B, e1, p);   // Eve calculates Bob's key
 
         document.getElementById("mitm-k-alice").innerText = K_Alice_Eve.toString();
         document.getElementById("mitm-k-bob").innerText = K_Bob_Eve.toString();
 
+        updateDisplay();
+
         const log = document.getElementById("mitm-log");
         log.innerHTML = `
-            <div class="log-entry warn"><i class="fa-solid fa-user-ninja"></i> Eve chặn A = ${A} từ Alice, gửi cho Bob E<sub>1</sub> = ${E1}.</div>
-            <div class="log-entry warn"><i class="fa-solid fa-user-ninja"></i> Eve chặn B = ${B} từ Bob, gửi cho Alice E<sub>2</sub> = ${E2}.</div>
-            <div class="log-entry step">Alice tính khóa chung với Eve: K<sub>A-E</sub> = ${K_Alice_Eve}.</div>
-            <div class="log-entry step">Bob tính khóa chung với Eve: K<sub>B-E</sub> = ${K_Bob_Eve}.</div>
-            <div class="log-entry success"><i class="fa-solid fa-triangle-exclamation"></i> <strong>KẾT QUẢ TẤN CÔNG:</strong> Eve đọc và giải mã được toàn bộ thông điệp của cả 2 bên!</div>
+            <div class="log-entry system"><strong>[CẤU HÌNH THAM SỐ]</strong> p = ${p}, g = ${g} | Alice (a = ${a}), Bob (b = ${b}), Eve (e₁ = ${e1}, e₂ = ${e2})</div>
+            <div class="log-entry step"><strong>1. Khóa công khai gốc:</strong> Alice gửi A = ${g}<sup>${a}</sup> mod ${p} = <strong>${A}</strong>. Bob gửi B = ${g}<sup>${b}</sup> mod ${p} = <strong>${B}</strong>.</div>
+            <div class="log-entry warn"><i class="fa-solid fa-user-ninja"></i> <strong>2. Eve can thiệp:</strong> 
+                <br>• Chặn A = ${A}, thay bằng E₁ = ${g}<sup>${e1}</sup> mod ${p} = <strong>${E1}</strong> gửi sang cho Bob.
+                <br>• Chặn B = ${B}, thay bằng E₂ = ${g}<sup>${e2}</sup> mod ${p} = <strong>${E2}</strong> gửi sang cho Alice.
+            </div>
+            <div class="log-entry step"><strong>3. Alice & Eve tính khóa chung K<sub>A-E</sub> (Tính tay cực dễ):</strong>
+                <br>• Alice tính: K<sub>Alice</sub> = E₂<sup>a</sup> mod p = ${E2}<sup>${a}</sup> mod ${p} = <strong>${K_Alice_Eve}</strong>
+                <br>• Eve tính: K<sub>Eve</sub> = A<sup>e₂</sup> mod p = ${A}<sup>${e2}</sup> mod ${p} = ${A ** e2} mod ${p} = <strong>${K_Eve_Alice}</strong> ➔ Trùng khớp!
+            </div>
+            <div class="log-entry step"><strong>4. Bob & Eve tính khóa chung K<sub>B-E</sub> (Tính tay cực dễ):</strong>
+                <br>• Bob tính: K<sub>Bob</sub> = E₁<sup>b</sup> mod p = ${E1}<sup>${b}</sup> mod ${p} = ${E1 ** b} mod ${p} = <strong>${K_Bob_Eve}</strong>
+                <br>• Eve tính: K<sub>Eve</sub> = B<sup>e₁</sup> mod p = ${B}<sup>${e1}</sup> mod ${p} = ${B ** e1} mod ${p} = <strong>${K_Eve_Bob}</strong> ➔ Trùng khớp!
+            </div>
+            <div class="log-entry success"><i class="fa-solid fa-triangle-exclamation"></i> <strong>KẾT QUẢ TẤN CÔNG MITM:</strong> Alice dùng K = ${K_Alice_Eve}, Bob dùng K = ${K_Bob_Eve}. Eve nắm cả 2 khóa nên có thể đọc, giải mã và chỉnh sửa mọi thông điệp mà Alice & Bob gửi cho nhau mà 2 bên không hề hay biết!</div>
         `;
     });
 }
 
 // Section 5 Test Suite Implementation
 const testCases = [
-    { desc: "Số nhỏ (Tính tay)", p: "23", g: "5", a: "6", b: "15" },
+    { desc: "Số nhỏ (Tính tay)", p: "23", g: "5", a: "4", b: "3" },
     { desc: "Số nguyên tố vừa", p: "997", g: "7", a: "123", b: "456" },
     { desc: "Số nguyên tố 5 chữ số", p: "10007", g: "5", a: "888", b: "999" },
     { desc: "Số nguyên tố 6 chữ số", p: "104729", g: "3", a: "54321", b: "98765" },

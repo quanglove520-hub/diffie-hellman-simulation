@@ -60,7 +60,7 @@
                         <div class="preset-selector">
                             <label for="preset-select">Bộ số mẫu:</label>
                             <select id="preset-select">
-                                <option value="small">Số nhỏ (Tính tay: p=23, g=5, a=6, b=15)</option>
+                                <option value="small">Số nhỏ (Tính tay: p=23, g=5, a=4, b=3)</option>
                                 <option value="medium">Số vừa (p=997, g=7, a=123, b=456)</option>
                                 <option value="standard">Số 5 chữ số (p=10007, g=5, a=888, b=999)</option>
                                 <option value="large">Số 6 chữ số (p=104729, g=3, a=54321, b=98765)</option>
@@ -268,37 +268,47 @@
                     </div>
                     <div class="card-body">
                         <div class="alert alert-warning">
-                            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Hạn chế của Diffie-Hellman:</strong> Giao thức DH nguyên bản KHÔNG có cơ chế xác thực danh tính (No Authentication). Kẻ tấn công Eve có thể chặn khóa công khai A của Alice, thay bằng E_1 gửi cho Bob; và chặn khóa B của Bob, thay bằng E_2 gửi cho Alice.
+                            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Hạn chế của Diffie-Hellman:</strong> Giao thức DH nguyên bản KHÔNG có cơ chế xác thực danh tính (No Authentication). Kẻ tấn công Eve có thể chặn khóa công khai A của Alice, thay bằng E<sub>1</sub> gửi cho Bob; và chặn khóa B của Bob, thay bằng E<sub>2</sub> gửi cho Alice.
+                        </div>
+
+                        <!-- Easy Hand Calculation Config for MITM -->
+                        <div class="alert alert-info" style="background: rgba(13, 202, 240, 0.1); border-color: rgba(13, 202, 240, 0.3); color: var(--text-color);">
+                            <i class="fa-solid fa-calculator"></i> <strong>Bộ số nhỏ dễ tính tay (Hand Calculation Example):</strong>
+                            <br>
+                            Tham số công khai: <strong>p = 23</strong>, <strong>g = 5</strong> | Khóa bí mật: Alice <strong>a = 4</strong>, Bob <strong>b = 3</strong>, Eve chọn <strong>e₁ = 2</strong>, <strong>e₂ = 3</strong>
                         </div>
 
                         <div class="mitm-diagram">
                             <div class="mitm-node alice">
                                 <div class="avatar"><i class="fa-solid fa-user"></i> Alice</div>
-                                <div>Khóa bí mật: <strong>a = 6</strong></div>
+                                <div>Khóa bí mật: <strong>a = <span id="mitm-disp-a">4</span></strong></div>
+                                <div>Public A: <strong id="mitm-disp-A">4</strong></div>
                                 <div>Khóa chung với Eve: <span class="val highlight" id="mitm-k-alice">?</span></div>
                             </div>
 
                             <div class="mitm-node eve">
                                 <div class="avatar attacker"><i class="fa-solid fa-user-secret"></i> Eve (Kẻ tấn công)</div>
-                                <div>Chặn A, gửi E<sub>1</sub> = g<sup>e1</sup> mod p</div>
-                                <div>Chặn B, gửi E<sub>2</sub> = g<sup>e2</sup> mod p</div>
-                                <div class="status">Đọc và sửa toàn bộ thông điệp!</div>
+                                <div>Chọn e<sub>1</sub> = <input type="number" id="input-e1" value="2" min="1" max="22" style="width: 45px; text-align: center; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid var(--border-color); border-radius: 4px;"> | e<sub>2</sub> = <input type="number" id="input-e2" value="3" min="1" max="22" style="width: 45px; text-align: center; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid var(--border-color); border-radius: 4px;"></div>
+                                <div>Gửi E<sub>1</sub> = g<sup>e1</sup> mod p = <strong id="mitm-disp-E1">2</strong> cho Bob</div>
+                                <div>Gửi E<sub>2</sub> = g<sup>e2</sup> mod p = <strong id="mitm-disp-E2">10</strong> cho Alice</div>
+                                <div class="status">Đọc & Giả mạo toàn bộ thông điệp!</div>
                             </div>
 
                             <div class="mitm-node bob">
                                 <div class="avatar"><i class="fa-solid fa-user"></i> Bob</div>
-                                <div>Khóa bí mật: <strong>b = 15</strong></div>
+                                <div>Khóa bí mật: <strong>b = <span id="mitm-disp-b">3</span></strong></div>
+                                <div>Public B: <strong id="mitm-disp-B">10</strong></div>
                                 <div>Khóa chung với Eve: <span class="val highlight" id="mitm-k-bob">?</span></div>
                             </div>
                         </div>
 
                         <div class="action-bar">
                             <button id="btn-run-mitm" class="btn btn-warning">
-                                <i class="fa-solid fa-skull"></i> Mô phỏng Tấn công MITM
+                                <i class="fa-solid fa-skull"></i> Mô phỏng Tấn công MITM & In phép tính tay
                             </button>
                         </div>
                         <div class="log-box mt-3" id="mitm-log">
-                            <div class="log-entry system">Nhấn nút trên để mô phỏng kịch bản tấn công MITM.</div>
+                            <div class="log-entry system">Nhấn nút trên để mô phỏng kịch bản tấn công MITM với các bước nhẩm tính bằng tay siêu đơn giản.</div>
                         </div>
                     </div>
                 </div>
