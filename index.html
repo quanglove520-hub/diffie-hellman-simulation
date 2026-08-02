@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Giao thức Trao đổi Khóa Diffie–Hellman (DH)</title>
+    <meta name="description" content="Chương trình mô phỏng trực quan giao thức trao đổi khóa Diffie-Hellman và kiểm thử số nguyên tố cho tiểu luận Cơ sở lý thuyết mật mã phần mềm.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="crypto-icon">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h1>MÔ PHỎNG GIAO THỨC DIFFIE–HELLMAN (DH)</h1>
+                    <p class="subtitle">Tiểu luận môn: <strong>Cơ sở lý thuyết mật mã phần mềm</strong> | Mục 4 & Mục 5</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-primary"><i class="fa-solid fa-shield-halved"></i> Cryptography Lab</span>
+                <span class="badge badge-success"><i class="fa-solid fa-code"></i> Python & Web Simulator</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="tab-simulator">
+                <i class="fa-solid fa-diagram-project"></i> 1. Mô phỏng Trực quan (Mục 4)
+            </button>
+            <button class="tab-btn" data-tab="tab-messaging">
+                <i class="fa-solid fa-lock"></i> 2. Ứng dụng Mã hóa Thông điệp
+            </button>
+            <button class="tab-btn" data-tab="tab-mitm">
+                <i class="fa-solid fa-user-ninja"></i> 3. Minh họa Tấn công MITM
+            </button>
+            <button class="tab-btn" data-tab="tab-testing">
+                <i class="fa-solid fa-vial-circle-check"></i> 4. Bảng Kiểm thử (Mục 5)
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- TAB 1: INTERACTIVE SIMULATOR -->
+            <section id="tab-simulator" class="tab-pane active">
+                <!-- Control Panel -->
+                <div class="card control-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Bảng Cấu hình Tham số Đầu vào</h2>
+                        <div class="preset-selector">
+                            <label for="preset-select">Bộ số mẫu:</label>
+                            <select id="preset-select">
+                                <option value="small">Số nhỏ (Tính tay: p=23, g=5, a=6, b=15)</option>
+                                <option value="medium">Số vừa (p=997, g=7, a=123, b=456)</option>
+                                <option value="standard">Số 5 chữ số (p=10007, g=5, a=888, b=999)</option>
+                                <option value="large">Số 6 chữ số (p=104729, g=3, a=54321, b=98765)</option>
+                                <option value="crypto64">Số 64-bit (p=18446744073709551557, g=2)</option>
+                                <option value="random">Sinh ngẫu nhiên (Random)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="params-grid">
+                            <!-- Public Params -->
+                            <div class="param-group public-group">
+                                <h3><i class="fa-solid fa-globe"></i> Tham số Công khai (Public Domain)</h3>
+                                <div class="input-row">
+                                    <div class="field">
+                                        <label for="input-p">Số nguyên tố (p):</label>
+                                        <div class="input-wrapper">
+                                            <input type="text" id="input-p" value="23" placeholder="Nhập p...">
+                                            <span class="status-indicator" id="p-status"><i class="fa-solid fa-check-circle text-success"></i> Số nguyên tố</span>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="input-g">Phần tử sinh (g):</label>
+                                        <div class="input-wrapper">
+                                            <input type="text" id="input-g" value="5" placeholder="Nhập g...">
+                                            <span class="status-indicator" id="g-status"><i class="fa-solid fa-check-circle text-success"></i> Căn nguyên</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Private Params -->
+                            <div class="param-group private-group">
+                                <h3><i class="fa-solid fa-user-lock"></i> Khóa Bí mật Cá nhân (Private Keys)</h3>
+                                <div class="input-row">
+                                    <div class="field">
+                                        <label for="input-a">Alice Private Key (a):</label>
+                                        <input type="text" id="input-a" value="6" placeholder="Khóa a...">
+                                    </div>
+                                    <div class="field">
+                                        <label for="input-b">Bob Private Key (b):</label>
+                                        <input type="text" id="input-b" value="15" placeholder="Khóa b...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-bar">
+                            <button id="btn-run-step" class="btn btn-primary">
+                                <i class="fa-solid fa-step-forward"></i> Chạy Từng Bước
+                            </button>
+                            <button id="btn-run-auto" class="btn btn-success">
+                                <i class="fa-solid fa-play"></i> Tự động Mô phỏng
+                            </button>
+                            <button id="btn-reset" class="btn btn-secondary">
+                                <i class="fa-solid fa-rotate-left"></i> Đặt Lại
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Visual Stage -->
+                <div class="simulation-stage card">
+                    <div class="stage-header">
+                        <h2><i class="fa-solid fa-network-wired"></i> Sơ đồ Luồng Trao đổi Khóa Trực quan</h2>
+                        <span id="step-indicator" class="badge badge-info">Sẵn sàng mô phỏng</span>
+                    </div>
+                    
+                    <div class="parties-wrapper">
+                        <!-- Alice Node -->
+                        <div class="party-node alice-node" id="node-alice">
+                            <div class="party-avatar">
+                                <i class="fa-solid fa-user-astronaut"></i>
+                            </div>
+                            <div class="party-title">ALICE</div>
+                            
+                            <div class="party-data">
+                                <div class="data-row private">
+                                    <span class="label">Khóa bí mật (a):</span>
+                                    <span class="val" id="disp-alice-a">6</span>
+                                </div>
+                                <div class="data-row public">
+                                    <span class="label">Khóa công khai A = g<sup>a</sup> mod p:</span>
+                                    <div class="calc-box" id="calc-alice-A">5<sup>6</sup> mod 23</div>
+                                    <span class="val highlight" id="disp-alice-A">8</span>
+                                </div>
+                                <div class="data-row secret">
+                                    <span class="label">Khóa bí mật chung K<sub>A</sub> = B<sup>a</sup> mod p:</span>
+                                    <div class="calc-box" id="calc-alice-K">---</div>
+                                    <span class="val key-result" id="disp-alice-K">?</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Network Transmission Pipe -->
+                        <div class="network-pipe">
+                            <div class="pipe-line"></div>
+                            
+                            <!-- Packet A: Alice -> Bob -->
+                            <div class="packet packet-alice" id="packet-A">
+                                <span class="packet-label">A = <strong id="pkt-val-A">8</strong></span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </div>
+
+                            <!-- Packet B: Bob -> Alice -->
+                            <div class="packet packet-bob" id="packet-B">
+                                <i class="fa-solid fa-paper-plane fa-flip-horizontal"></i>
+                                <span class="packet-label">B = <strong id="pkt-val-B">19</strong></span>
+                            </div>
+
+                            <div class="channel-status" id="channel-msg">
+                                Kênh truyền công khai (Public Unsecure Channel)
+                            </div>
+                        </div>
+
+                        <!-- Bob Node -->
+                        <div class="party-node bob-node" id="node-bob">
+                            <div class="party-avatar">
+                                <i class="fa-solid fa-user-ninja"></i>
+                            </div>
+                            <div class="party-title">BOB</div>
+                            
+                            <div class="party-data">
+                                <div class="data-row private">
+                                    <span class="label">Khóa bí mật (b):</span>
+                                    <span class="val" id="disp-bob-b">15</span>
+                                </div>
+                                <div class="data-row public">
+                                    <span class="label">Khóa công khai B = g<sup>b</sup> mod p:</span>
+                                    <div class="calc-box" id="calc-bob-B">5<sup>15</sup> mod 23</div>
+                                    <span class="val highlight" id="disp-bob-B">19</span>
+                                </div>
+                                <div class="data-row secret">
+                                    <span class="label">Khóa bí mật chung K<sub>B</sub> = A<sup>b</sup> mod p:</span>
+                                    <div class="calc-box" id="calc-bob-K">---</div>
+                                    <span class="val key-result" id="disp-bob-K">?</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step Log Console -->
+                    <div class="step-log-panel">
+                        <h3><i class="fa-solid fa-terminal"></i> Nhật ký Các bước Chi tiết & Công thức Toán học</h3>
+                        <div class="log-box" id="log-box">
+                            <div class="log-entry system"><i class="fa-solid fa-info-circle"></i> Nhấn "Chạy Từng Bước" hoặc "Tự động Mô phỏng" để bắt đầu quá trình trao đổi khóa DH.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SECURE MESSAGING DEMO -->
+            <section id="tab-messaging" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-comments"></i> Thử nghiệm Mã hóa Thông điệp thực tế bằng Khóa DH Chung</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fa-solid fa-lightbulb"></i> Sau khi Alice và Bob đã thống nhất được khóa chung <strong>K = <span id="msg-demo-k">2</span></strong> thông qua Diffie-Hellman, họ sử dụng khóa K này để mã hóa thông điệp mã hóa đối xứng (XOR / AES Stream Cipher).
+                        </div>
+
+                        <div class="chat-sim-container">
+                            <div class="chat-box">
+                                <h3><i class="fa-solid fa-paper-plane"></i> Alice Gửi Thông Điệp</h3>
+                                <div class="field">
+                                    <label>Văn bản thô (Plaintext):</label>
+                                    <input type="text" id="plain-text-input" value="Xin chào Bob! Đây là thông điệp mật." placeholder="Nhập tin nhắn...">
+                                </div>
+                                <button id="btn-encrypt-send" class="btn btn-primary">
+                                    <i class="fa-solid fa-lock"></i> Mã hóa & Gửi sang Bob
+                                </button>
+                            </div>
+
+                            <div class="chat-channel">
+                                <h4>Dữ liệu Mã hóa trên Kênh truyền (Ciphertext):</h4>
+                                <div class="ciphertext-display" id="disp-ciphertext">
+                                    [Chờ gửi tin nhắn...]
+                                </div>
+                            </div>
+
+                            <div class="chat-box">
+                                <h3><i class="fa-solid fa-envelope-open-text"></i> Bob Nhận & Giải mã</h3>
+                                <div class="field">
+                                    <label>Văn bản sau khi giải mã (Decrypted Text):</label>
+                                    <div class="decrypted-display" id="disp-decrypted">
+                                        ---
+                                    </div>
+                                </div>
+                                <div class="match-badge" id="msg-match-status">
+                                    <i class="fa-solid fa-shield-check"></i> Đang chờ...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MAN-IN-THE-MIDDLE (MITM) DEMO -->
+            <section id="tab-mitm" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-user-secret"></i> Minh họa Tấn công Kẻ đứng giữa (Man-in-the-Middle - MITM)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Hạn chế của Diffie-Hellman:</strong> Giao thức DH nguyên bản KHÔNG có cơ chế xác thực danh tính (No Authentication). Kẻ tấn công Eve có thể chặn khóa công khai A của Alice, thay bằng E_1 gửi cho Bob; và chặn khóa B của Bob, thay bằng E_2 gửi cho Alice.
+                        </div>
+
+                        <div class="mitm-diagram">
+                            <div class="mitm-node alice">
+                                <div class="avatar"><i class="fa-solid fa-user"></i> Alice</div>
+                                <div>Khóa bí mật: <strong>a = 6</strong></div>
+                                <div>Khóa chung với Eve: <span class="val highlight" id="mitm-k-alice">?</span></div>
+                            </div>
+
+                            <div class="mitm-node eve">
+                                <div class="avatar attacker"><i class="fa-solid fa-user-secret"></i> Eve (Kẻ tấn công)</div>
+                                <div>Chặn A, gửi E<sub>1</sub> = g<sup>e1</sup> mod p</div>
+                                <div>Chặn B, gửi E<sub>2</sub> = g<sup>e2</sup> mod p</div>
+                                <div class="status">Đọc và sửa toàn bộ thông điệp!</div>
+                            </div>
+
+                            <div class="mitm-node bob">
+                                <div class="avatar"><i class="fa-solid fa-user"></i> Bob</div>
+                                <div>Khóa bí mật: <strong>b = 15</strong></div>
+                                <div>Khóa chung với Eve: <span class="val highlight" id="mitm-k-bob">?</span></div>
+                            </div>
+                        </div>
+
+                        <div class="action-bar">
+                            <button id="btn-run-mitm" class="btn btn-warning">
+                                <i class="fa-solid fa-skull"></i> Mô phỏng Tấn công MITM
+                            </button>
+                        </div>
+                        <div class="log-box mt-3" id="mitm-log">
+                            <div class="log-entry system">Nhấn nút trên để mô phỏng kịch bản tấn công MITM.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: TEST SUITE FOR SECTION 5 -->
+            <section id="tab-testing" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-list-check"></i> MỤC 5: THỰC HIỆN KIỂM THỬ VỚI NHIỀU BỘ DỮ LIỆU KHÁC NHAU</h2>
+                        <button id="btn-run-all-tests" class="btn btn-success">
+                            <i class="fa-solid fa-play"></i> Chạy Tất Cả Bộ Test Vector
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <p class="description">
+                            Chương trình thực hiện kiểm thử tự động với nhiều bộ số nguyên tố ($p$) từ nhỏ (để dễ kiểm tra tính toán bằng tay) đến số lớn chuẩn mã hóa (64-bit), chứng minh Alice và Bob luôn tính ra <strong>cùng một khóa bí mật chung $K$</strong>.
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="test-table" id="test-matrix-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mô tả bộ Test</th>
+                                        <th>Số p</th>
+                                        <th>Căn g</th>
+                                        <th>Private a</th>
+                                        <th>Private b</th>
+                                        <th>Public A</th>
+                                        <th>Public B</th>
+                                        <th>Khóa K (Alice)</th>
+                                        <th>Khóa K (Bob)</th>
+                                        <th>Kết quả</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="test-table-body">
+                                    <!-- Dynamic Test Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="export-bar">
+                            <button id="btn-copy-markdown" class="btn btn-secondary">
+                                <i class="fa-solid fa-copy"></i> Sao chép Bảng Markdown (Nộp Tiểu Luận)
+                            </button>
+                            <span id="copy-toast" class="toast-msg">Đã chép bảng Markdown vào bộ nhớ tạm!</span>
+                        </div>
+
+                        <div class="markdown-preview mt-3">
+                            <h3><i class="fa-solid fa-file-lines"></i> Xem trước định dạng Bảng Markdown cho báo cáo:</h3>
+                            <textarea id="markdown-output" readonly rows="8" class="code-textarea"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Tiểu luận Mô phỏng Trao đổi Khóa Diffie–Hellman | Môn Cơ sở lý thuyết mật mã phần mềm</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
